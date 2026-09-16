@@ -9,32 +9,32 @@ Last updated: 2026-08-28
 _Total: 25_
 
 | Status | # | Pattern | Problem | Category | Folder |
-|---|---|---|---|---|---|
-| [ ] | 1 | S.O.L.I.D Principles | Core design principles (applies to all LLD problems) | Principles | `lld/S-O-L-I-D-Principles` |
-| [ ] | 2 | Strategy Pattern | — | Behavioral Pattern | `lld/Strategy-Pattern` |
-| [ ] | 3 | Observer Pattern | Notify-Me Button Functionality | Behavioral Pattern | `lld/Observer-Pattern` |
-| [ ] | 4 | Decorator Pattern | Pizza Billing System | Structural Pattern | `lld/Decorator-Pattern` |
-| [ ] | 5 | Factory Pattern | Parking Lot | Creational Pattern | `lld/Factory-Pattern` |
-| [ ] | 6 | Abstract Factory Pattern | Snake and Ladder Game | Creational Pattern | `lld/Abstract-Factory-Pattern` |
-| [ ] | 7 | Chain of Responsibility Pattern | Elevator System | Behavioral Pattern | `lld/Chain-of-Responsibility-Pattern` |
-| [ ] | 8 | Proxy Pattern | Car Rental System | Structural Pattern | `lld/Proxy-Pattern` |
-| [ ] | 9 | Null Object Pattern | Logging System | Behavioral Pattern | `lld/Null-Object-Pattern` |
-| [ ] | 10 | State Pattern | Tic-Tac-Toe Game | Behavioral Pattern | `lld/State-Pattern` |
-| [ ] | 11 | Composite Pattern | BookMyShow & Concurrency Handling | Structural Pattern | `lld/Composite-Pattern` |
-| [ ] | 12 | Adapter Pattern | Vending Machine | Structural Pattern | `lld/Adapter-Pattern` |
-| [ ] | 13 | Singleton Pattern | ATM | Creational Pattern | `lld/Singleton-Pattern` |
-| [ ] | 14 | Builder Pattern | Chess Game | Creational Pattern | `lld/Builder-Pattern` |
-| [ ] | 15 | Prototype Pattern | File System | Creational Pattern | `lld/Prototype-Pattern` |
-| [ ] | 16 | Bridge Pattern | Splitwise | Structural Pattern | `lld/Bridge-Pattern` |
-| [ ] | 17 | Facade Pattern | Splitwise - Simplify Algorithm / Optimal Accounting Balance | Structural Pattern | `lld/Facade-Pattern` |
-| [ ] | 18 | Flyweight Pattern | CricBuzz / CricInfo | Structural Pattern | `lld/Flyweight-Pattern` |
-| [ ] | 19 | Command Pattern | True Caller | Behavioral Pattern | `lld/Command-Pattern` |
-| [ ] | 20 | Interpreter Pattern | Car Booking Service like Ola, Uber | Behavioral Pattern | `lld/Interpreter-Pattern` |
-| [ ] | 21 | Iterator Pattern | Online Hotel Booking System | Behavioral Pattern | `lld/Iterator-Pattern` |
-| [ ] | 22 | Mediator Pattern | Library Management System | Behavioral Pattern | `lld/Mediator-Pattern` |
-| [ ] | 23 | Memento Pattern | Traffic Light System | Behavioral Pattern | `lld/Memento-Pattern` |
-| [ ] | 24 | Template Method Pattern | Meeting Scheduler | Behavioral Pattern | `lld/Template-Method-Pattern` |
-| [ ] | 25 | Visitor Pattern | Online Voting System | Behavioral Pattern | `lld/Visitor-Pattern` |
+|--------|---|---|---|---|---|
+| [ X]   | 1 | S.O.L.I.D Principles | Core design principles (applies to all LLD problems) | Principles | `lld/S-O-L-I-D-Principles` |
+| [ ]    | 2 | Strategy Pattern | — | Behavioral Pattern | `lld/Strategy-Pattern` |
+| [ ]    | 3 | Observer Pattern | Notify-Me Button Functionality | Behavioral Pattern | `lld/Observer-Pattern` |
+| [ ]    | 4 | Decorator Pattern | Pizza Billing System | Structural Pattern | `lld/Decorator-Pattern` |
+| [ ]    | 5 | Factory Pattern | Parking Lot | Creational Pattern | `lld/Factory-Pattern` |
+| [ ]    | 6 | Abstract Factory Pattern | Snake and Ladder Game | Creational Pattern | `lld/Abstract-Factory-Pattern` |
+| [ ]    | 7 | Chain of Responsibility Pattern | Elevator System | Behavioral Pattern | `lld/Chain-of-Responsibility-Pattern` |
+| [ ]    | 8 | Proxy Pattern | Car Rental System | Structural Pattern | `lld/Proxy-Pattern` |
+| [ ]    | 9 | Null Object Pattern | Logging System | Behavioral Pattern | `lld/Null-Object-Pattern` |
+| [ ]    | 10 | State Pattern | Tic-Tac-Toe Game | Behavioral Pattern | `lld/State-Pattern` |
+| [ ]    | 11 | Composite Pattern | BookMyShow & Concurrency Handling | Structural Pattern | `lld/Composite-Pattern` |
+| [ ]    | 12 | Adapter Pattern | Vending Machine | Structural Pattern | `lld/Adapter-Pattern` |
+| [ ]    | 13 | Singleton Pattern | ATM | Creational Pattern | `lld/Singleton-Pattern` |
+| [ ]    | 14 | Builder Pattern | Chess Game | Creational Pattern | `lld/Builder-Pattern` |
+| [ ]    | 15 | Prototype Pattern | File System | Creational Pattern | `lld/Prototype-Pattern` |
+| [ ]    | 16 | Bridge Pattern | Splitwise | Structural Pattern | `lld/Bridge-Pattern` |
+| [ ]    | 17 | Facade Pattern | Splitwise - Simplify Algorithm / Optimal Accounting Balance | Structural Pattern | `lld/Facade-Pattern` |
+| [ ]    | 18 | Flyweight Pattern | CricBuzz / CricInfo | Structural Pattern | `lld/Flyweight-Pattern` |
+| [ ]    | 19 | Command Pattern | True Caller | Behavioral Pattern | `lld/Command-Pattern` |
+| [ ]    | 20 | Interpreter Pattern | Car Booking Service like Ola, Uber | Behavioral Pattern | `lld/Interpreter-Pattern` |
+| [ ]    | 21 | Iterator Pattern | Online Hotel Booking System | Behavioral Pattern | `lld/Iterator-Pattern` |
+| [ ]    | 22 | Mediator Pattern | Library Management System | Behavioral Pattern | `lld/Mediator-Pattern` |
+| [ ]    | 23 | Memento Pattern | Traffic Light System | Behavioral Pattern | `lld/Memento-Pattern` |
+| [ ]    | 24 | Template Method Pattern | Meeting Scheduler | Behavioral Pattern | `lld/Template-Method-Pattern` |
+| [ ]    | 25 | Visitor Pattern | Online Voting System | Behavioral Pattern | `lld/Visitor-Pattern` |
 
 ## LLD - Additional Design Problems
 
