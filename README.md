@@ -1,4 +1,4 @@
-# LLD & HLD Interview Prep
+# LLD, HLD & FDE Interview Prep
 
 For hands-on load and scaling experiments, see the [System Design Lab](./lab/README.md).
 
@@ -10,9 +10,10 @@ A structured, GitHub-tracked journey to master Low-Level and High-Level Design f
 - [LLD - Additional Design Problems](#lld---additional-design-problems)
 - [HLD - Core Concepts](#hld---core-concepts)
 - [HLD - Design Problems](#hld---design-problems)
+- [FDE - AI System Design Problems](#fde---ai-system-design-problems)
 - [How I Track Progress](#how-i-track-progress)
 
-> Source: `LLD_HLD_Interview_Prep.xlsx`. Progress is tracked in [`PROGRESS.md`](./PROGRESS.md) and via GitHub Issues.
+> The original LLD/HLD list came from `LLD_HLD_Interview_Prep.xlsx`. The FDE track is curated separately. Progress is tracked in [`PROGRESS.md`](./PROGRESS.md) and via GitHub Issues.
 
 ## LLD - Design Patterns & Problems
 
@@ -114,11 +115,28 @@ A structured, GitHub-tracked journey to master Low-Level and High-Level Design f
 | 10 | Ticket Master | Hard | [Design Ticket Booking System like BookMyShow - YouTube](https://www.youtube.com/watch?v=lBAwJgoO3Ek) |
 | 11 | NearByFriends or Yelp | Hard | [Design Location Based Service like Yelp - YouTube](https://www.youtube.com/watch?v=M4lR_Va97cQ) |
 
+## FDE - AI System Design Problems
+
+These are customer-facing AI systems to design, build, evaluate, and operate. Each problem has a folder under [`fde/`](./fde/README.md) with a design prompt, starting resources, and space for architecture, trade-offs, experiments, and interview reflections.
+
+| # | System | Difficulty | Resource |
+|---|---|---|---|
+| 1 | Enterprise Knowledge Assistant with Permissions | Medium | [OpenAI Retrieval Guide](https://developers.openai.com/api/docs/guides/retrieval) |
+| 2 | Customer Support Copilot | Medium | [OpenAI Using Tools Guide](https://developers.openai.com/api/docs/guides/tools) |
+| 3 | Document Extraction and Review Pipeline | Medium | [OpenAI Structured Outputs Guide](https://developers.openai.com/api/docs/guides/structured-outputs) |
+| 4 | Natural Language Analytics Assistant | Hard | [OpenAI Using Tools Guide](https://developers.openai.com/api/docs/guides/tools) |
+| 5 | Tool-Using Operations Agent with Approvals | Hard | [OpenAI Agents SDK Human-in-the-Loop Guide](https://openai.github.io/openai-agents-python/human_in_the_loop/) |
+| 6 | Multi-Tenant AI Gateway | Hard | [OpenAI Rate Limits Guide](https://developers.openai.com/api/docs/guides/rate-limits) |
+| 7 | AI Evaluation and Monitoring Platform | Hard | [OpenAI Evaluation Best Practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) |
+| 8 | Real-Time Voice Support Agent | Hard | [OpenAI Voice Agents Guide](https://developers.openai.com/api/docs/guides/voice-agents) |
+| 9 | Codebase Onboarding Assistant | Medium | [OpenAI Retrieval Guide](https://developers.openai.com/api/docs/guides/retrieval) |
+| 10 | Batch Data Enrichment Pipeline | Medium | [OpenAI Batch API Guide](https://developers.openai.com/api/docs/guides/batch) |
+
 ## How I Track Progress
 
 - **`PROGRESS.md`** — master checklist with status per item.
-- **GitHub Issues** — one issue per problem, labeled by track (`lld`/`hld`) and status (`todo`/`in-progress`/`done`).
-- **Per-problem folders** — notes, design docs, and Java code under `lld/` and `hld/`.
+- **GitHub Issues** — one issue per problem, labeled by track (`lld`/`hld`/`fde`) and status (`todo`/`in-progress`/`done`).
+- **Per-problem folders** — notes, design docs, and code under `lld/`, `hld/`, and `fde/`.
 
 ### Status legend
 
@@ -135,8 +153,11 @@ hld/
   01-url-shortener/
     NOTES.md        # requirements, estimation, architecture, trade-offs
     diagrams/       # ASCII / image diagrams
+fde/
+  Enterprise-Knowledge-Assistant-with-Permissions/
+    NOTES.md        # customer requirements, AI workflow, evals, operations
 ```
 
 ---
 
-_Generated from `LLD_HLD_Interview_Prep.xlsx`._
+_Original LLD/HLD list generated from `LLD_HLD_Interview_Prep.xlsx`; FDE track curated separately._

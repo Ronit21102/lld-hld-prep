@@ -111,3 +111,20 @@ _Total: 11_
 | [ ] | 9 | Facebook News Feed / Newsfeed System | Medium | `hld/Facebook-News-Feed-Newsfeed-System` |
 | [ ] | 10 | Ticket Master | Hard | `hld/Ticket-Master` |
 | [ ] | 11 | NearByFriends or Yelp | Hard | `hld/NearByFriends-or-Yelp` |
+
+## FDE - AI System Design Problems
+
+_Total: 10_
+
+| Status | # | System | Difficulty | Folder |
+|---|---|---|---|---|
+| [ ] | 1 | Enterprise Knowledge Assistant with Permissions | Medium | `fde/Enterprise-Knowledge-Assistant-with-Permissions` |
+| [ ] | 2 | Customer Support Copilot | Medium | `fde/Customer-Support-Copilot` |
+| [ ] | 3 | Document Extraction and Review Pipeline | Medium | `fde/Document-Extraction-and-Review-Pipeline` |
+| [ ] | 4 | Natural Language Analytics Assistant | Hard | `fde/Natural-Language-Analytics-Assistant` |
+| [ ] | 5 | Tool-Using Operations Agent with Approvals | Hard | `fde/Tool-Using-Operations-Agent-with-Approvals` |
+| [ ] | 6 | Multi-Tenant AI Gateway | Hard | `fde/Multi-Tenant-AI-Gateway` |
+| [ ] | 7 | AI Evaluation and Monitoring Platform | Hard | `fde/AI-Evaluation-and-Monitoring-Platform` |
+| [ ] | 8 | Real-Time Voice Support Agent | Hard | `fde/Real-Time-Voice-Support-Agent` |
+| [ ] | 9 | Codebase Onboarding Assistant | Medium | `fde/Codebase-Onboarding-Assistant` |
+| [ ] | 10 | Batch Data Enrichment Pipeline | Medium | `fde/Batch-Data-Enrichment-Pipeline` |
