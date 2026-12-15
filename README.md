@@ -1,5 +1,7 @@
 # LLD & HLD Interview Prep
 
+For hands-on load and scaling experiments, see the [System Design Lab](./lab/README.md).
+
 A structured, GitHub-tracked journey to master Low-Level and High-Level Design for system design interviews.
 
 ## Contents

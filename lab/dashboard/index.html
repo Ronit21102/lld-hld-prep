@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Design Lab · Live Traffic</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #0a1020; color: #f0f5ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 24px clamp(20px, 4vw, 56px); border-bottom: 1px solid #26324c; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .eyebrow { color: #68e4c4; text-transform: uppercase; font-size: .8rem; font-weight: 700; letter-spacing: .14em; }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.5rem); margin: 4px 0 0; line-height: 1.1; }
+    h2 { font-size: 1.1rem; margin: 0 0 16px; }
+    .status { display: inline-flex; align-items: center; gap: 9px; color: #a8bad4; font-size: .9rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #efb755; }
+    .dot.live { background: #58dca7; box-shadow: 0 0 14px #58dca7; }
+    main { padding: 28px clamp(20px, 4vw, 56px) 48px; max-width: 1600px; margin: auto; }
+    .intro { color: #a8bad4; margin: 0 0 26px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card, .panel { background: #111a2d; border: 1px solid #27354f; border-radius: 16px; }
+    .card { padding: 20px; }
+    .card .label { color: #a8bad4; font-size: .9rem; }
+    .card .value { font-size: clamp(1.55rem, 3vw, 2.3rem); font-weight: 700; letter-spacing: -.04em; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr); gap: 18px; }
+    .panel { padding: 22px; min-width: 0; }
+    .panel p { color: #a8bad4; font-size: .9rem; margin: -8px 0 16px; }
+    svg { width: 100%; height: 260px; overflow: visible; }
+    .axis { stroke: #34425e; stroke-width: 1; }
+    .line { fill: none; stroke: #68e4c4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .latency { fill: none; stroke: #f5b764; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .legend { display: flex; gap: 18px; color: #a8bad4; font-size: .85rem; }
+    .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; background: #68e4c4; border-radius: 50%; margin-right: 7px; }
+    .legend span:last-child::before { background: #f5b764; }
+    .topology { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 180px; }
+    .node { padding: 12px 15px; border: 1px solid #3d5275; border-radius: 12px; background: #17243c; min-width: 105px; }
+    .node strong, .node small { display: block; }
+    .node small { color: #a8bad4; }
+    .node.lb { border-color: #68e4c4; }
+    .connector { color: #68e4c4; font-size: 1.35rem; }
+    .instances { display: flex; gap: 10px; flex-wrap: wrap; }
+    .instance-list { margin-top: 18px; }
+    .instance-row { display: grid; grid-template-columns: 115px 1fr 60px; align-items: center; gap: 10px; margin: 8px 0; font-size: .88rem; }
+    .bar { height: 9px; border-radius: 99px; background: #26364f; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: #68e4c4; }
+    .lower { margin-top: 18px; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { text-align: left; padding: 10px 7px; border-bottom: 1px solid #26354c; }
+    th { color: #a8bad4; font-weight: 500; }
+    .empty { color: #a8bad4; padding: 20px 0; }
+    .bad { color: #ff858d; }
+    @media (max-width: 850px) { .metrics { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .metrics { grid-template-columns: 1fr 1fr; } .card { padding: 14px; } .panel { padding: 16px; } table { font-size: .78rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="eyebrow">System Design Lab</div><h1>Live traffic</h1></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="status">Waiting for a run</span></div>
+  </header>
+  <main>
+    <p class="intro">Observe requests reaching your load balancer and service instances. The view updates as your traffic script writes results.</p>
+    <section class="metrics" aria-label="Traffic metrics">
+      <div class="card"><div class="label">Requests</div><div class="value" id="total">0</div></div>
+      <div class="card"><div class="label">Latest second</div><div class="value" id="rps">0 <small style="font-size:.45em">req/s</small></div></div>
+      <div class="card"><div class="label">Recent p95 latency</div><div class="value" id="p95">—</div></div>
+      <div class="card"><div class="label">Errors</div><div class="value" id="errors">0</div></div>
+    </section>
+    <div class="grid">
+      <section class="panel"><h2>Traffic and latency</h2><p>Last 120 seconds · green = requests/s · amber = p95 ms</p><svg id="chart" viewBox="0 0 700 260" role="img" aria-label="Traffic and latency over time"></svg><div class="legend"><span>Requests/s</span><span>p95 latency</span></div></section>
+      <section class="panel"><h2>Request path</h2><p>Instance counts come from the <code>X-Lab-Instance</code> response header.</p><div class="topology"><div class="node"><strong>Client</strong><small>traffic.py</small></div><span class="connector">→</span><div class="node lb"><strong>Load balancer</strong><small>configured URL</small></div><span class="connector">→</span><div class="instances" id="instances"><span class="empty">Waiting for responses</span></div></div><div class="instance-list" id="instance-list"></div></section>
+    </div>
+    <section class="panel lower"><h2>Recent requests</h2><div style="overflow:auto"><table><thead><tr><th>Time</th><th>Request</th><th>Instance</th><th>Status</th><th>Latency</th></tr></thead><tbody id="recent"><tr><td colspan="5" class="empty">Run a feature experiment to see requests here.</td></tr></tbody></table></div></section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const svg = $('chart');
+    const ns = 'http://www.w3.org/2000/svg';
+    function addSvg(tag, attrs) { const e = document.createElementNS(ns, tag); for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); svg.append(e); }
+    function chart(series) {
+      svg.replaceChildren();
+      for (const y of [35, 125, 215]) addSvg('line', {x1:30,y1:y,x2:680,y2:y,class:'axis'});
+      if (!series.length) return;
+      const maxRps = Math.max(1, ...series.map(x => x.requests));
+      const maxMs = Math.max(1, ...series.map(x => x.p95_ms));
+      const points = (key, max) => series.map((x,i) => `${30 + i * 650 / Math.max(1,series.length-1)},${215 - x[key] / max * 180}`).join(' ');
+      addSvg('polyline', {points:points('requests',maxRps),class:'line'});
+      addSvg('polyline', {points:points('p95_ms',maxMs),class:'latency'});
+    }
+    function render(data) {
+      $('total').textContent = data.total.toLocaleString();
+      const latest = data.series.at(-1);
+      $('rps').textContent = `${latest && Date.now()/1000 - latest.time < 2 ? latest.requests : 0} req/s`;
+      $('p95').textContent = data.total ? `${Math.round(data.p95_ms)} ms` : '—';
+      $('errors').textContent = data.failures.toLocaleString();
+      $('errors').classList.toggle('bad', data.failures > 0);
+      $('status').textContent = data.total ? 'Reading live trace' : 'Waiting for a run';
+      $('dot').classList.toggle('live', data.total > 0);
+      chart(data.series);
+      const entries = Object.entries(data.instances);
+      $('instances').replaceChildren(); $('instance-list').replaceChildren();
+      if (!entries.length) $('instances').textContent = 'Waiting for responses';
+      for (const [name,count] of entries) {
+        const node = document.createElement('div'); node.className = 'node';
+        const strong = document.createElement('strong'); strong.textContent = name;
+        const small = document.createElement('small'); small.textContent = `${count.toLocaleString()} requests`;
+        node.append(strong,small); $('instances').append(node);
+        const row = document.createElement('div'); row.className = 'instance-row';
+        const label = document.createElement('span'); label.textContent = name;
+        const bar = document.createElement('div'); bar.className = 'bar'; const fill = document.createElement('i'); fill.style.width = `${count / data.total * 100}%`; bar.append(fill);
+        const value = document.createElement('span'); value.textContent = `${Math.round(count / data.total * 100)}%`;
+        row.append(label,bar,value); $('instance-list').append(row);
+      }
+      $('recent').replaceChildren();
+      for (const event of data.recent) {
+        const tr = document.createElement('tr');
+        for (const value of [new Date(event.time*1000).toLocaleTimeString(), `${event.method} ${event.path}`, event.instance, event.status || 'network', `${event.elapsed_ms} ms`]) {
+          const td = document.createElement('td'); td.textContent = value; tr.append(td);
+        }
+        if (event.status === 0 || event.status >= 400) tr.className = 'bad';
+        $('recent').append(tr);
+      }
+    }
+    async function refresh() {
+      try { const res = await fetch('/api/metrics', {cache:'no-store'}); if (!res.ok) throw Error(res.status); render(await res.json()); }
+      catch { $('status').textContent = 'Dashboard disconnected'; $('dot').classList.remove('live'); }
+    }
+    refresh(); setInterval(refresh, 1000);
+  </script>
+</body>
+</html>
