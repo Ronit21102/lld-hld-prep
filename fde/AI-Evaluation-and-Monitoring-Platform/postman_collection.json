@@ -1,0 +1,415 @@
+{
+  "info": {
+    "_postman_id": "c1a2b3d4-0004-4000-8000-evalmon000001",
+    "name": "evalmon — AI Evaluation & Monitoring API",
+    "description": "evalmon API contract (v1). All routes are under {{base_url}} = http://127.0.0.1:8000/api/v1.\n\nAuth: every route except /health requires the X-API-Key header (collection-level auth, from EVALMON_API_KEY in .env).\n\nSuggested flow:\n1) Datasets → Create dataset (saves dataset_id)\n2) Prompts → Create prompt (saves prompt_id)\n3) Runs → Create run (saves run_id) — needs a valid OpenAI key in .env (EVALMON_OPENAI_API_KEY)\n4) Runs → Get run results / List runs\n5) Runs → Compare run vs baseline (set baseline_run_id manually to an earlier run id)\n6) Traces → Ingest trace / batch (saves workflow)\n7) Monitoring → Metrics / Alerts\n\nIDs returned by create endpoints are auto-saved into collection variables by the test scripts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{api_key}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "api_key", "value": "f2e6ac84c63f244b3274d3e01f5fa979" },
+    { "key": "dataset_id", "value": "" },
+    { "key": "prompt_id", "value": "" },
+    { "key": "run_id", "value": "" },
+    { "key": "baseline_run_id", "value": "" },
+    { "key": "workflow", "value": "support-bot" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [ "{{base_url}}" ],
+              "path": [ "health" ]
+            },
+            "description": "Liveness probe. No API key required."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Datasets",
+      "item": [
+        {
+          "name": "Create dataset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"dataset_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"qa\",\n  \"examples\": [\n    {\n      \"input\": { \"question\": \"What is the capital of France?\" },\n      \"expected\": \"Paris\",\n      \"checks\": [ { \"type\": \"contains\" } ]\n    },\n    {\n      \"input\": { \"question\": \"What is 2 + 2? Reply with just the number.\" },\n      \"expected\": \"4\",\n      \"checks\": [ { \"type\": \"exact_match\" } ]\n    },\n    {\n      \"input\": { \"question\": \"Return a JSON object with keys name and age for a fictional person. Output only JSON.\" },\n      \"checks\": [ { \"type\": \"json_valid\" } ]\n    },\n    {\n      \"input\": { \"question\": \"Explain in one sentence why the sky is blue.\" },\n      \"checks\": [ { \"type\": \"llm_judge\", \"value\": \"Mentions Rayleigh scattering or scattering of shorter wavelengths. Must be one sentence.\" } ]\n    },\n    {\n      \"input\": { \"question\": \"Who wrote Hamlet?\" },\n      \"expected\": \"Shakespeare\",\n      \"checks\": [ { \"type\": \"contains\" } ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/datasets",
+              "host": [ "{{base_url}}" ],
+              "path": [ "datasets" ]
+            },
+            "description": "Create a new dataset version. Reusing a name creates the next version. Check types: exact_match, contains, json_valid, llm_judge. If checks is omitted and expected is present, exact_match is used. The returned id is saved to {{dataset_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "List datasets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/datasets",
+              "host": [ "{{base_url}}" ],
+              "path": [ "datasets" ]
+            },
+            "description": "List datasets (id, name, version, created_at)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Prompts",
+      "item": [
+        {
+          "name": "Create prompt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"prompt_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"answer\",\n  \"template\": \"{question}\",\n  \"system\": \"Answer concisely.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/prompts",
+              "host": [ "{{base_url}}" ],
+              "path": [ "prompts" ]
+            },
+            "description": "Create a prompt version. Template uses {field} placeholders filled from each example's input. The returned id is saved to {{prompt_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "List prompts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/prompts",
+              "host": [ "{{base_url}}" ],
+              "path": [ "prompts" ]
+            },
+            "description": "List all prompt versions."
+          },
+          "response": []
+        },
+        {
+          "name": "Get prompt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/prompts/{{prompt_id}}",
+              "host": [ "{{base_url}}" ],
+              "path": [ "prompts", "{{prompt_id}}" ]
+            },
+            "description": "Fetch one prompt version by id (uses {{prompt_id}})."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Runs",
+      "item": [
+        {
+          "name": "Create run (sync)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"run_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{dataset_id}}\",\n  \"prompt_id\": \"{{prompt_id}}\",\n  \"model\": \"gpt-4o-mini\",\n  \"concurrency\": 4,\n  \"background\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/runs",
+              "host": [ "{{base_url}}" ],
+              "path": [ "runs" ]
+            },
+            "description": "Run an evaluation synchronously — responds when finished, with summary (pass rate, mean score, p50/p95 latency, cost). model and concurrency are optional (defaults from settings). The returned run id is saved to {{run_id}}. Requires a valid OpenAI key; without one, every example records an error."
+          },
+          "response": []
+        },
+        {
+          "name": "Create run (background)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"run_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{dataset_id}}\",\n  \"prompt_id\": \"{{prompt_id}}\",\n  \"background\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/runs",
+              "host": [ "{{base_url}}" ],
+              "path": [ "runs" ]
+            },
+            "description": "Create a pending run and return immediately; poll Get run until status is completed. Tip: before firing this, copy the current {{run_id}} into {{baseline_run_id}} so you can compare the two afterwards."
+          },
+          "response": []
+        },
+        {
+          "name": "List runs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/runs?limit=20",
+              "host": [ "{{base_url}}" ],
+              "path": [ "runs" ],
+              "query": [
+                { "key": "dataset_id", "value": "", "disabled": true, "description": "filter by dataset" },
+                { "key": "limit", "value": "20", "description": "max runs to return (default 50)" }
+              ]
+            },
+            "description": "List recent runs with their summaries."
+          },
+          "response": []
+        },
+        {
+          "name": "Get run",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/runs/{{run_id}}",
+              "host": [ "{{base_url}}" ],
+              "path": [ "runs", "{{run_id}}" ]
+            },
+            "description": "Fetch one run (status, summary) — also the polling endpoint for background runs (uses {{run_id}})."
+          },
+          "response": []
+        },
+        {
+          "name": "Get run results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/runs/{{run_id}}/results",
+              "host": [ "{{base_url}}" ],
+              "path": [ "runs", "{{run_id}}", "results" ],
+              "query": [
+                { "key": "failed_only", "value": "false", "description": "true/1 to return only failed examples" }
+              ]
+            },
+            "description": "Per-example results: output text, per-check pass/score/detail, latency, tokens, cost, error (uses {{run_id}})."
+          },
+          "response": []
+        },
+        {
+          "name": "Compare run vs baseline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/runs/{{run_id}}/compare/{{baseline_run_id}}",
+              "host": [ "{{base_url}}" ],
+              "path": [ "runs", "{{run_id}}", "compare", "{{baseline_run_id}}" ]
+            },
+            "description": "Regression diff vs a baseline run: deltas for pass rate, mean score, p95 latency, cost; regressed=true if any metric got worse. Set {{baseline_run_id}} to a previous run id first."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Traces",
+      "item": [
+        {
+          "name": "Ingest trace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"workflow\", pm.response.json().workflow);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflow\": \"support-bot\",\n  \"model\": \"gpt-4o-mini\",\n  \"latency_ms\": 820,\n  \"input\": \"What is your refund policy?\",\n  \"output\": \"Refunds are available within 30 days of purchase.\",\n  \"input_tokens\": 1200,\n  \"output_tokens\": 300,\n  \"status\": \"ok\",\n  \"metadata\": { \"env\": \"prod\", \"customer_id\": \"c-123\" }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/traces",
+              "host": [ "{{base_url}}" ],
+              "path": [ "traces" ]
+            },
+            "description": "Ingest one production trace. cost_usd is estimated from pricing when omitted. status: ok | error. The workflow is saved to {{workflow}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest traces (batch)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"workflow\": \"support-bot\",\n    \"model\": \"gpt-4o-mini\",\n    \"latency_ms\": 640,\n    \"input_tokens\": 900,\n    \"output_tokens\": 210,\n    \"status\": \"ok\"\n  },\n  {\n    \"workflow\": \"support-bot\",\n    \"model\": \"gpt-4o-mini\",\n    \"latency_ms\": 7300,\n    \"input_tokens\": 1100,\n    \"output_tokens\": 260,\n    \"status\": \"error\",\n    \"error\": \"upstream timeout\"\n  },\n  {\n    \"workflow\": \"support-bot\",\n    \"model\": \"gpt-4o-mini\",\n    \"latency_ms\": 1500,\n    \"input_tokens\": 1000,\n    \"output_tokens\": 250,\n    \"status\": \"ok\"\n  }\n]"
+            },
+            "url": {
+              "raw": "{{base_url}}/traces/batch",
+              "host": [ "{{base_url}}" ],
+              "path": [ "traces", "batch" ]
+            },
+            "description": "Ingest a batch of traces (array of trace objects). Returns { \"ingested\": n }."
+          },
+          "response": []
+        },
+        {
+          "name": "List traces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/traces?limit=20",
+              "host": [ "{{base_url}}" ],
+              "path": [ "traces" ],
+              "query": [
+                { "key": "workflow", "value": "{{workflow}}", "description": "filter by workflow" },
+                { "key": "status", "value": "", "disabled": true, "description": "filter by ok | error" },
+                { "key": "limit", "value": "20", "description": "max traces to return (default 100)" }
+              ]
+            },
+            "description": "List recently ingested traces."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Monitoring",
+      "item": [
+        {
+          "name": "List workflows",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/workflows",
+              "host": [ "{{base_url}}" ],
+              "path": [ "workflows" ]
+            },
+            "description": "Distinct workflow names seen in traces."
+          },
+          "response": []
+        },
+        {
+          "name": "Get workflow metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/metrics/{{workflow}}?window_minutes=60",
+              "host": [ "{{base_url}}" ],
+              "path": [ "metrics", "{{workflow}}" ],
+              "query": [
+                { "key": "window_minutes", "value": "60", "description": "rolling window (default 60)" }
+              ]
+            },
+            "description": "Windowed metrics for a workflow: count, error rate, p50/p95 latency, total cost (uses {{workflow}})."
+          },
+          "response": []
+        },
+        {
+          "name": "Get alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/alerts/{{workflow}}?window_minutes=60&max_error_rate=0.05&max_p95_ms=5000&max_avg_cost_usd=0.05",
+              "host": [ "{{base_url}}" ],
+              "path": [ "alerts", "{{workflow}}" ],
+              "query": [
+                { "key": "window_minutes", "value": "60", "description": "rolling window (default 60)" },
+                { "key": "max_error_rate", "value": "0.05", "description": "threshold, default 0.05" },
+                { "key": "max_p95_ms", "value": "5000", "description": "threshold, default 5000" },
+                { "key": "max_avg_cost_usd", "value": "0.05", "description": "threshold, default 0.05" }
+              ]
+            },
+            "description": "Threshold alerts for a workflow: returns metrics + list of fired alert strings (uses {{workflow}})."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

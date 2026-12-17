@@ -12,7 +12,7 @@ Two halves sharing one SQLite store:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-cp .env.example .env                  # set OPENAI_API_KEY, or EVALMON_PROVIDER=mock for offline
+cp .env.example .env                  # set EVALMON_OPENAI_API_KEY (or export OPENAI_API_KEY), or EVALMON_PROVIDER=mock for offline
 ```
 
 All settings are read from env / `.env` with the `EVALMON_` prefix (see `app/core/config.py`).
@@ -64,6 +64,47 @@ curl -X POST localhost:8000/api/v1/traces -H 'content-type: application/json' -d
 ```
 
 Cost is estimated from `providers.PRICING` when not supplied.
+
+## Eval run flow
+
+```mermaid
+flowchart TD
+    A[CLI / Client] --> B[POST /api/v1/runs]
+    B --> C[Resolve Dataset + Prompt]
+    C --> D{Dataset and Prompt found?}
+    D -- No --> E[404 Not Found]
+    D -- Yes --> F{background = true?}
+    F -- Yes --> G[Create Pending Run in SQLite]
+    G --> H[Register FastAPI BackgroundTask]
+    H --> I[Return Run ID immediately]
+    I --> J
+    F -- No --> J[Execute run&#40;&#41; synchronously]
+    J --> K[Mark Run as RUNNING]
+    K --> L[ThreadPoolExecutor - 4 workers]
+    L --> M[Distribute dataset examples]
+    M --> N[evaluate_example&#40;&#41;]
+    N --> O[Render Prompt Template]
+    O --> P[Call LLM Provider]
+    P --> Q{Provider successful?}
+    Q -- No --> R[Record Error, Score = 0]
+    Q -- Yes --> S[Run CheckService]
+    S --> T[Exact Match / Contains / JSON Valid / LLM Judge]
+    T --> U[Calculate Example Score]
+    U --> V[Passed = All Checks Passed]
+    R --> W[Persist Result]
+    V --> W
+    W --> X{All Examples Completed?}
+    X -- No --> L
+    X -- Yes --> Y[summarize&#40;&#41;]
+    Y --> Z[Pass Rate, Mean Score, P50/P95 Latency, Cost, Errors]
+    Z --> AA[Persist RunSummary]
+    AA --> AB[Mark Run COMPLETED]
+    AB --> AC{Baseline Provided?}
+    AC -- Yes --> AD[compare&#40;&#41;]
+    AD --> AE[Calculate Deltas + Regression]
+    AE --> AF[Return Run Summary]
+    AC -- No --> AF
+```
 
 ## Tests
 

@@ -33,9 +33,16 @@ class LLMProvider(Protocol):
 
 class OpenAIProvider:
     def __init__(self, api_key: str | None = None):
+        self._api_key = api_key or os.environ.get("OPENAI_API_KEY")
+        self._client = None  # built lazily: a missing key surfaces per-call, not at startup
+
+    @property
+    def client(self):
         from openai import OpenAI
 
-        self.client = OpenAI(api_key=api_key or os.environ.get("OPENAI_API_KEY"))
+        if self._client is None:
+            self._client = OpenAI(api_key=self._api_key)
+        return self._client
 
     def complete(self, model: str, system: str | None, user: str) -> Completion:
         messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}]
