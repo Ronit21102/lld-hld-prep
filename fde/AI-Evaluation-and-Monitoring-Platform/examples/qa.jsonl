@@ -1,0 +1,5 @@
+{"input": {"question": "What is the capital of France?"}, "expected": "Paris", "checks": [{"type": "contains"}]}
+{"input": {"question": "What is 2 + 2? Reply with just the number."}, "expected": "4", "checks": [{"type": "exact_match"}]}
+{"input": {"question": "Return a JSON object with keys name and age for a fictional person. Output only JSON."}, "checks": [{"type": "json_valid"}]}
+{"input": {"question": "Explain in one sentence why the sky is blue."}, "checks": [{"type": "llm_judge", "value": "Mentions Rayleigh scattering or scattering of shorter wavelengths. Must be one sentence."}]}
+{"input": {"question": "Who wrote Hamlet?"}, "expected": "Shakespeare", "checks": [{"type": "contains"}]}
