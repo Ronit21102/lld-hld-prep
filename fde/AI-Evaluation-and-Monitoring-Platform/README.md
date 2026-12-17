@@ -123,6 +123,22 @@ flowchart TD
 .venv/bin/pytest
 ```
 
+## Frontend (React)
+
+A small Vite + React UI in `frontend/` that drives every endpoint: datasets, prompts,
+runs (sync + background polling, results, baseline comparison), trace ingest and
+workflow metrics/alerts.
+
+```bash
+cd frontend && npm install
+npm run dev                                        # http://localhost:5173, proxies /api -> :8000
+VITE_API_TARGET=http://localhost:8001 npm run dev  # point at a different backend
+```
+
+Paste the server's `EVALMON_API_KEY` into the key box in the nav bar (stored in
+localStorage). In dev the Vite proxy avoids CORS; for a separately hosted build set
+`EVALMON_CORS_ORIGINS` on the API (`npm run build` emits `frontend/dist/`).
+
 ## Layout
 
 ```
@@ -145,6 +161,7 @@ app/
   cli.py                     typer CLI (uses the same services as the API)
 migrations/001_initial.sql
 tests/
+frontend/                    Vite + React UI (src/api.js = typed client over all endpoints)
 ```
 
 Request flow: endpoint -> service -> repository -> sqlite. Endpoints never touch SQL;

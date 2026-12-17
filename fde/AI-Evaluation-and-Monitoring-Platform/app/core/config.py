@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     judge_model: str = "gpt-4o-mini"
     eval_concurrency: int = 4
     api_key: str | None = None  # if set, clients must send X-API-Key
+    cors_origins: list[str] = ["http://localhost:5173"]
 
 
 @lru_cache
