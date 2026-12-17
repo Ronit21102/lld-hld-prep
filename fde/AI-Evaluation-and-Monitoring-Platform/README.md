@@ -8,6 +8,17 @@ Two halves sharing one SQLite store:
 2. **Live monitoring** — ingest production traces, compute per-workflow metrics over a
    time window, and fire threshold alerts on error rate / p95 latency / cost.
 
+## Lifecycle
+
+The two halves form a loop: evaluate before deploy, monitor after deploy, feed findings back.
+
+1. **Development** — Developer changes prompt, model or RAG logic.
+2. **Offline evaluation** — `EvalService` executes a labeled dataset and calculates quality metrics.
+3. **Baseline comparison** — Compare the new run against the previous stable run.
+4. **Deployment decision** — CI/CD blocks or allows deployment based on regression.
+5. **Production monitoring** — `MonitoringService` receives real application traces and aggregates metrics.
+6. **Continuous improvement** — Identify production issues, improve prompts/models, and run `EvalService` again.
+
 ## Setup
 
 ```bash
