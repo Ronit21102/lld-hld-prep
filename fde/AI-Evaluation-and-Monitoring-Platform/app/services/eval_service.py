@@ -63,11 +63,11 @@ class EvalService:
         try:
             c = self.provider.complete(run.model, prompt.system, user)
         except Exception as e:  # record provider failure, keep the run going
-            return Result(run_id=run.id, example_id=ex.id, output="", checks=[], passed=False, score=0.0,
-                          latency_ms=0.0, error=f"{type(e).__name__}: {e}")
+            return Result(run_id=run.id, example_id=ex.id, input=ex.input, expected=ex.expected, output="",
+                          checks=[], passed=False, score=0.0, latency_ms=0.0, error=f"{type(e).__name__}: {e}")
         checks = [self.checks.run(ch, ex, c.text) for ch in default_checks(ex)]
         score = statistics.fmean(cr.score for cr in checks) if checks else 1.0
-        return Result(run_id=run.id, example_id=ex.id, output=c.text, checks=checks,
+        return Result(run_id=run.id, example_id=ex.id, input=ex.input, expected=ex.expected, output=c.text, checks=checks,
                       passed=all(cr.passed for cr in checks), score=score, latency_ms=c.latency_ms,
                       input_tokens=c.input_tokens, output_tokens=c.output_tokens, cost_usd=c.cost_usd)
 

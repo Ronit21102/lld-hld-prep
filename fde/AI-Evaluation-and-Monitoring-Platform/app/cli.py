@@ -84,7 +84,10 @@ def report(run_id: str, failed_only: bool = False):
     for res in svc.runs.list_results(run_id, failed_only):
         detail = "; ".join(f"{c.type}:{c.score:.2f}" + (f" ({c.detail})" if c.detail else "") for c in res.checks)
         err = f"  ERROR {res.error}" if res.error else ""
-        typer.echo(f"  [{'PASS' if res.passed else 'FAIL'}] {res.example_id}  {res.output[:60]!r}  {detail}{err}")
+        q = next(iter(res.input.values()), res.input) if len(res.input) == 1 else res.input
+        exp = f"  expected={res.expected!r}" if res.expected is not None else ""
+        typer.echo(f"  [{'PASS' if res.passed else 'FAIL'}] {res.example_id}  in={str(q)[:50]!r}{exp}  "
+                   f"out={res.output[:60]!r}  {detail}{err}")
 
 
 @app.command()

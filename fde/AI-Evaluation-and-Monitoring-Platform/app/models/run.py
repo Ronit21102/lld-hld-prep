@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -20,6 +20,8 @@ class Result(BaseModel):
     id: str = Field(default_factory=new_id)
     run_id: str
     example_id: str
+    input: dict[str, Any] = Field(default_factory=dict)
+    expected: str | None = None
     output: str
     checks: list[CheckResult]
     passed: bool

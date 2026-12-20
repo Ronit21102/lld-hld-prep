@@ -65,10 +65,12 @@ function RunDetail({ runId, allRuns, onClose }) {
       <Err msg={results.error} />
       <Table rows={results.data} cols={[
         { h: 'example', r: (r) => <Id v={r.example_id} /> },
+        { h: 'input', r: (r) => <Code v={Object.keys(r.input ?? {}).length === 1 ? Object.values(r.input)[0] : r.input} /> },
+        { h: 'expected', r: (r) => r.expected ?? '—' },
         { h: 'passed', r: (r) => <Status v={r.passed ? 'pass' : 'fail'} /> },
         { h: 'score', r: (r) => r.score.toFixed(2) },
         { h: 'output', r: (r) => <Code v={r.error ? `ERROR: ${r.error}` : r.output} /> },
-        { h: 'checks', r: (r) => r.checks.map((c) => `${c.type}:${c.passed ? '✓' : '✗'}${c.reason ? ` (${c.reason})` : ''}`).join('\n') || '—' },
+        { h: 'checks', r: (r) => r.checks.map((c) => `${c.type}:${c.passed ? '✓' : '✗'}${c.detail ? ` (${c.detail})` : ''}`).join('\n') || '—' },
         { h: 'latency', r: (r) => `${r.latency_ms.toFixed(0)}ms` },
         { h: 'cost', r: (r) => `$${r.cost_usd.toFixed(6)}` }]} />
     </Section>

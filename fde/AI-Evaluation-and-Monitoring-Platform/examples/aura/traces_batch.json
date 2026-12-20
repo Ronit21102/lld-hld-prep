@@ -1,0 +1,18 @@
+[
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 910, "input_tokens": 420, "output_tokens": 160, "input": "How much protein should I eat?", "output": "Aim for 1.6-2.2 g/kg..."},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 1240, "input_tokens": 455, "output_tokens": 210},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 780, "input_tokens": 390, "output_tokens": 95},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "error", "latency_ms": 30000, "input_tokens": 410, "output_tokens": 0, "metadata": {"error": "timeout"}},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 1020, "input_tokens": 470, "output_tokens": 180},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "error", "latency_ms": 120, "input_tokens": 0, "output_tokens": 0, "metadata": {"error": "rate_limit_429"}},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 3900, "input_tokens": 480, "output_tokens": 620},
+  {"workflow": "aura-coach", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 860, "input_tokens": 400, "output_tokens": 140},
+  {"workflow": "aura-plan", "model": "gpt-4o", "status": "ok", "latency_ms": 6200, "input_tokens": 520, "output_tokens": 980},
+  {"workflow": "aura-plan", "model": "gpt-4o", "status": "ok", "latency_ms": 5400, "input_tokens": 510, "output_tokens": 870},
+  {"workflow": "aura-plan", "model": "gpt-4o", "status": "error", "latency_ms": 30000, "input_tokens": 530, "output_tokens": 0, "metadata": {"error": "timeout"}},
+  {"workflow": "aura-plan", "model": "gpt-4o", "status": "ok", "latency_ms": 7100, "input_tokens": 540, "output_tokens": 1100},
+  {"workflow": "aura-support", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 640, "input_tokens": 610, "output_tokens": 70},
+  {"workflow": "aura-support", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 580, "input_tokens": 600, "output_tokens": 55},
+  {"workflow": "aura-support", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 720, "input_tokens": 620, "output_tokens": 90},
+  {"workflow": "aura-support", "model": "gpt-4o-mini", "status": "ok", "latency_ms": 510, "input_tokens": 590, "output_tokens": 48}
+]
